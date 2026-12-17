@@ -12,6 +12,7 @@ private let swiftSettings = [
 	.enableUpcomingFeature("NonisolatedNonsendingByDefault"),
 	.strictMemorySafety(),
 	.treatAllWarnings(as: .error),
+	.treatWarning("UnnecessaryUnsafe", as: .warning),
 ]
 
 _ = Package(
