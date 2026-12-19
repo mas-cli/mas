@@ -70,6 +70,7 @@ Detailed documentation is available via `man mas` & `mas --help`.
 | Tool                                                             | Functionality                                                               |
 |:-----------------------------------------------------------------|:----------------------------------------------------------------------------|
 | [Homebrew Bundle](https://docs.brew.sh/Brew-Bundle-and-Brewfile) | Include installed apps in `Brewfile`; get, install & update `Brewfile` apps |
+| [Meta Package Manager](https://mpm.run)                          | Output & update outdated apps; include installed apps in TOML or `Brewfile` |
 | [Topgrade](https://github.com/topgrade-rs/topgrade)              | Update apps                                                                 |
 <!--markdownlint-enable line-length-->
 <!--editorconfig-checker-enable-->
