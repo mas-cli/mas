@@ -247,7 +247,7 @@ enum AppStoreAction: String {
 					{
 						let appFolderPath = appFolderURL.filePath
 						let installedApps = await installedApps(matching: [.adamID(snapshot.adamID)], withFullJSON: false)
-							.filter { $0.path != appFolderPath }
+							.filter { !$0.path.isEmpty && $0.path != appFolderPath } // Exclude Spotlight results without paths
 						if !installedApps.isEmpty {
 							MAS.printer.warning(
 								"Multiple installations of ",
