@@ -85,7 +85,6 @@ Detailed documentation is available via `man mas` & `mas --help`.
 | [Cannot purchase paid apps](https://github.com/mas-cli/mas/issues/558)         | <a id="paid-apps"></a>Purchase paid apps directly in the App Store; submit a PR                                                                                             |
 | [iOS & iPadOS apps are unsupported](https://github.com/mas-cli/mas/issues/321) | Submit a PR                                                                                                                                                                 |
 | [Hangs](https://github.com/mas-cli/mas/issues/1222)                            | [Index apps in Spotlight](#spotlight); [open a bug report](https://github.com/mas-cli/mas/issues/new?template=01-bug-report.yaml) if hangs persist                          |
-| Undetected installed apps                                                      | [Index apps in Spotlight](#spotlight)                                                                                                                                       |
 | `This redownload is not available for this Apple Account…` error               | Sign in the correct Apple Account to the App Store, or&nbsp;uninstall&nbsp;the&nbsp;app&nbsp;&amp;&nbsp;get&nbsp;it&nbsp;with&nbsp;the&nbsp;current&nbsp;Apple&nbsp;Account |
 | Other bugs                                                                     | [Subscribe to an existing](https://github.com/mas-cli/mas/issues), or [open a new](https://github.com/mas-cli/mas/issues/new?template=01-bug-report.yaml), bug report       |
 <!--markdownlint-enable line-length-->
@@ -173,8 +172,17 @@ Since the keys are defined by mas, they are guaranteed to be unique & correct.
 `list`, `outdated`, `get`, `install`, `lucky`, `update` & `uninstall` obtain
 data for installed apps from the Spotlight Metadata Service (MDS).
 
-Spotlight indexing thus must be enabled & valid for folders containing App Store
-apps.
+If Spotlight is disabled, does not respond, or is missing an app from its index,
+mas instead reads the app's data directly from the app folder. The output is the
+same, except that `--json` omits fields that only Spotlight tracks (e.g.,
+`lastUsedDate` & `useCount`), and is slower.
+
+If Spotlight is enabled, mas automatically indexes any missing apps. Disable
+auto-indexing via:
+
+```shell
+export MAS_NO_AUTO_INDEX=1
+```
 
 Check if an app is properly indexed in Spotlight via:
 
@@ -196,7 +204,7 @@ via:
 mdfind 'kMDItemAppStoreAdamID = <adam-id>'
 ```
 
-If any App Store apps are not properly indexed, index via:
+If any App Store apps are not properly indexed, manually index via:
 
 <!--editorconfig-checker-disable-->
 <!--markdownlint-disable line-length-->
