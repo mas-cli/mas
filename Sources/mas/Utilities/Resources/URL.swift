@@ -21,6 +21,20 @@ extension URL {
 		return path.isEmpty ? "/" : .init(path)
 	}
 
+	/// The sizes of all the files in this folder, like Spotlight calculates them.
+	var folderSizes: (logical: Int, physical: Int) {
+		let keys = Set([URLResourceKey.fileSizeKey, .fileAllocatedSizeKey, .isDirectoryKey])
+		return FileManager.default.enumerator(at: self, includingPropertiesForKeys: .init(keys)).map { enumerator in
+			enumerator.reduce(into: (0, 0)) { sizes, item in
+				if let values = try? (item as? Self)?.resourceValues(forKeys: keys), values.isDirectory != true {
+					sizes.0 += values.fileSize ?? 0
+					sizes.1 += values.fileAllocatedSize ?? 0
+				}
+			}
+		}
+			?? (0, 0)
+	}
+
 	init(folderPath path: String, relativeTo base: Self? = nil) {
 		self.init(filePath: path, directoryHint: .isDirectory, relativeTo: base)
 	}
