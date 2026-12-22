@@ -86,6 +86,7 @@ extension MAS {
 		}
 	}
 
+	@_disfavoredOverload // Swift 6.4+ otherwise considers calls with a synchronous body ambiguous
 	static func main<Command: AsyncParsableCommand>(_ command: Command, _ body: (Command) async throws -> Void)
 	async throws { // swiftformat:disable:this indent
 		do {

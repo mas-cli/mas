@@ -90,17 +90,13 @@ private func configStringValue(_ name: String) -> String {
 		return unknown
 	}
 
-	return unsafe withUnsafeTemporaryAllocation(of: CChar.self, capacity: size) { buffer in
-		guard let baseAddress = buffer.baseAddress else {
-			return unknown
-		}
-		guard unsafe sysctlbyname(name, unsafe baseAddress, &size, nil, 0) == 0 else {
-			unsafe perror(sysCtlByName)
-			return unknown
-		}
-
-		return unsafe .init(cString: unsafe baseAddress)
+	var buffer = [UInt8](repeating: 0, count: size)
+	guard unsafe sysctlbyname(name, &buffer, &size, nil, 0) == 0 else {
+		unsafe perror(sysCtlByName)
+		return unknown
 	}
+
+	return .init(bytes: buffer.prefix { $0 != 0 }, encoding: .utf8) ?? unknown
 }
 
 private let unknown = "unknown"
