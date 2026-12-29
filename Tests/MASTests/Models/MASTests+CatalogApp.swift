@@ -5,7 +5,7 @@
 // Copyright © 2020 mas-cli. All rights reserved.
 //
 
-private import Foundation // swiftlint:disable:this unused_import
+private import Foundation
 @testable private import mas
 private import ObjectiveC
 internal import Testing
@@ -47,5 +47,40 @@ private extension MASTests {
 		#expect(catalogApp.name == "Slack")
 		#expect(catalogApp.sellerURLString == "https://slack.com")
 		#expect(catalogApp.version == "3.3.3")
+	}
+
+	@Test(arguments: [429, 503])
+	func `lookup reports HTTP errors without falling back`(statusCode: Int) async {
+		_ = await confirmation { requested in
+			await #expect {
+				try await Environment.$current.withValue(.init { url in
+					requested()
+					let data = statusCode == 429 ? Data("{}".utf8) : try Data(fromResource: "slack-lookup")
+					let response = HTTPURLResponse(url: url, statusCode: statusCode, httpVersion: nil, headerFields: nil)
+					return (data, try #require(response))
+				}) {
+					try await lookup(appID: .adamID(803_453_959))
+				}
+			} throws: { error in
+				String(describing: error) == "App Store catalog request failed (HTTP \(statusCode))"
+			}
+		}
+	}
+
+	@Test
+	func `lookup falls back after an empty successful response`() async {
+		_ = await confirmation(expectedCount: 2) { requested in
+			await #expect {
+				try await Environment.$current.withValue(.init { url in
+					requested()
+					let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
+					return (.init(#"{"resultCount":0,"results":[]}"#.utf8), try #require(response))
+				}) {
+					try await lookup(appID: .adamID(1))
+				}
+			} throws: { error in
+				if case MASError.unknownAppID = error { true } else { false }
+			}
+		}
 	}
 }

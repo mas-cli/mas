@@ -334,14 +334,16 @@ private func search(for term: String, in region: Region) async throws -> [Catalo
 }
 
 private func catalogAppJSONObjects(from url: URL, in region: Region) async throws -> [JSON.Object] {
-	try await unsafe Environment.current
-		.dataFrom(
-			url.appending(queryItems: [.init(name: "media", value: "software"), .init(name: "country", value: region)]),
-		)
-		.data
-		.withUnsafeBytes { bufferPointer in
-			try CatalogAppResults(json: try .init(parsing: unsafe RawSpan(_unsafeBytes: unsafe bufferPointer))).resultObjects
-		}
+	let (data, response) = try await Environment.current.dataFrom(
+		url.appending(queryItems: [.init(name: "media", value: "software"), .init(name: "country", value: region)]),
+	)
+	if let response = response as? HTTPURLResponse, !(200..<300).contains(response.statusCode) {
+		throw MASError.error("App Store catalog request failed (HTTP \(response.statusCode))")
+	}
+
+	return try unsafe data.withUnsafeBytes { bufferPointer in
+		try CatalogAppResults(json: try .init(parsing: unsafe RawSpan(_unsafeBytes: unsafe bufferPointer))).resultObjects
+	}
 }
 
 private let minimumOSVersionKey = JSON.Key("minimumOsVersion")
