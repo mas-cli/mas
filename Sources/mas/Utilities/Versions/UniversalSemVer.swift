@@ -36,12 +36,6 @@ private extension BigUInt {
 	}
 }
 
-private extension FixedWidthInteger {
-	func compare(to that: Self) -> ComparisonResult {
-		self < that ? .orderedAscending : self == that ? .orderedSame : .orderedDescending
-	}
-}
-
 private extension String {
 	func compareSemVerElement(
 		to that: Self,
@@ -58,8 +52,12 @@ private extension String {
 
 private extension [String] {
 	func compareSemVerElements(to that: Self) -> ComparisonResult {
-		zip(self, that).first { $0 != $1 }.map { $0.compareSemVerElement(to: $1) }
-			?? dropLast { $0 == "0" }.count.compare(to: that.dropLast { $0 == "0" }.count)
+		zip(padding(toCount: that.count, with: "0"), that.padding(toCount: count, with: "0"))
+			.lazy
+			.filter { $0 != $1 }
+			.map { $0.compareSemVerElement(to: $1) }
+			.first { $0 != .orderedSame }
+			?? .orderedSame
 	}
 }
 
